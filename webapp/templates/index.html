@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Médico - Sistema de Gestión</title>
+    <!-- CSS Core -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- CSS Adicional -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #3b82f6;
+            --success-color: #059669;
+            --danger-color: #dc2626;
+            --warning-color: #d97706;
+            --info-color: #0891b2;
+            --light-color: #f3f4f6;
+            --dark-color: #1f2937;
+            
+            --bg-light: #f8fafc;
+            --bg-dark: #1a1a1a;
+            --text-light: #1f2937;
+            --text-dark: #f3f4f6;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #2d2d2d;
+        }
+        
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        body.dark-mode .card,
+        body.dark-mode .dashboard-stats {
+            background-color: var(--card-bg-dark);
+            border-color: #404040;
+        }
+
+        body.dark-mode .text-muted {
+            color: #a0aec0 !important;
+        }
+
+        body.dark-mode .table {
+            color: var(--text-dark);
+        }
+
+        body.dark-mode .table thead th {
+            background-color: #404040;
+            color: var(--text-dark);
+        }
+
+        body.dark-mode .table tbody tr:hover {
+            background-color: #404040;
+        }
+
+        body.dark-mode .card-header {
+            background-color: var(--card-bg-dark) !important;
+            border-bottom-color: #404040;
+        }
+
+        .navbar {
+            background: var(--dark-color);
+            padding: 1rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+
+        .navbar-brand i {
+            color: var(--primary-color);
+        }
+
+        .dashboard-stats {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: transform 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+
+        .dashboard-stats:hover {
+            transform: translateY(-2px);
+        }
+
+        .stats-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .stats-primary {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stats-success {
+            background: rgba(5, 150, 105, 0.1);
+            color: var(--success-color);
+        }
+
+        .stats-warning {
+            background: rgba(217, 119, 6, 0.1);
+            color: var(--warning-color);
+        }
+
+        .stats-info {
+            background: rgba(8, 145, 178, 0.1);
+            color: var(--info-color);
+        }
+
+        .card {
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-hospital me-2"></i>MediControl
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/"><i class="fas fa-home me-1"></i> Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agregar"><i class="fas fa-user-plus me-1"></i> Nuevo Paciente</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Header con Modo Oscuro -->
+        <div class="d-flex justify-content-end mb-3">
+            <button class="btn btn-outline-primary" onclick="toggleDarkMode()">
+                <i class="fas fa-moon"></i> Cambiar Tema
+            </button>
+        </div>
+
+        <!-- Perfil y Estadísticas -->
+        <div class="row g-4 mb-4">
+            <!-- Perfil del médico -->
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body d-flex align-items-center">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Avatar" class="avatar">
+                        <div class="ms-3">
+                            <h4 class="mb-1">Dr. Juan Martínez <span class="badge bg-success">En línea</span></h4>
+                            <p class="mb-0 text-muted"><i class="fa-solid fa-hospital-user me-2"></i>Médico General</p>
+                            <p class="mb-0 text-muted"><i class="fa-solid fa-envelope me-2"></i>juan.martinez@hospital.com</p>
+                            <div class="mt-2">
+                                <span class="badge bg-primary me-1">Cardiología</span>
+                                <span class="badge bg-info me-1">Medicina General</span>
+                                <span class="badge bg-secondary">10 años exp.</span>
+                            </div>
+                        </div>
+                        <div class="ms-auto text-end">
+                            <div class="dropdown mb-2">
+                                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-plus-circle me-1"></i> Acciones
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="/agregar"><i class="fas fa-user-plus me-2"></i>Nuevo Paciente</a></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-calendar-plus me-2"></i>Nueva Cita</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Configuración</a></li>
+                                </ul>
+                            </div>
+                            <small class="text-muted">Última actividad: Hoy 10:30 AM</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vista rápida y gráfico -->
+        <div class="row mb-4">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Tendencia de Pacientes</h5>
+                        <canvas id="statsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Actividad Reciente</h5>
+                        <div class="activity-feed">
+                            <div class="activity-item pb-3 mb-3 border-bottom">
+                                <small class="text-muted"><i class="fas fa-clock me-1"></i>Hace 5 minutos</small>
+                                <p class="mb-0">Nuevo paciente registrado - María González</p>
+                            </div>
+                            <div class="activity-item pb-3 mb-3 border-bottom">
+                                <small class="text-muted"><i class="fas fa-clock me-1"></i>Hace 30 minutos</small>
+                                <p class="mb-0">Actualización de historial - Juan Pérez</p>
+                            </div>
+                            <div class="activity-item">
+                                <small class="text-muted"><i class="fas fa-clock me-1"></i>Hace 1 hora</small>
+                                <p class="mb-0">Cita completada - Carlos Rodríguez</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="dashboard-stats">
+                    <div class="stats-icon stats-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3 class="fs-4">{{ total_pacientes if total_pacientes is defined else pacientes|length }}</h3>
+                    <p class="text-muted mb-0">Total Pacientes</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="dashboard-stats">
+                    <div class="stats-icon stats-success">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <h3 class="fs-4">{{ nuevos_hoy if nuevos_hoy is defined else 0 }}</h3>
+                    <p class="text-muted mb-0">Nuevos Hoy</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="dashboard-stats">
+                    <div class="stats-icon stats-warning">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3 class="fs-4">{{ casos_diabetes if casos_diabetes is defined else 0 }}</h3>
+                    <p class="text-muted mb-0">Casos Diabetes</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="dashboard-stats">
+                    <div class="stats-icon stats-info">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3 class="fs-4">{{ casos_hipertension if casos_hipertension is defined else 0 }}</h3>
+                    <p class="text-muted mb-0">Casos Hipertensión</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Pacientes -->
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Lista de Pacientes</h5>
+                    <div class="d-flex gap-2">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="searchInput" placeholder="Buscar paciente...">
+                            <button class="btn btn-primary" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="patientsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 5%">ID</th>
+                                <th style="width: 15%">Nombre</th>
+                                <th style="width: 5%">Edad</th>
+                                <th style="width: 8%">Género</th>
+                                <th style="width: 12%">Contacto</th>
+                                <th style="width: 15%">Enfermedad Crónica</th>
+                                <th style="width: 12%">Alergias</th>
+                                <th style="width: 12%">Medicación</th>
+                                <th style="width: 8%">Fecha Registro</th>
+                                <th style="width: 8%" class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if pacientes %}
+                                {% for paciente in pacientes %}
+                                <tr>
+                                    <td data-order="{{ paciente[0] }}">{{ paciente[0] }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="ms-2">{{ paciente[1]|default('-') }}</div>
+                                        </div>
+                                    </td>
+                                    <td data-order="{{ paciente[2] }}">{{ paciente[2]|default('-') }}</td>
+                                    <td>
+                                        <span class="badge {{ 'bg-info' if paciente[3] == 'Masculino' else 'bg-danger' }}">
+                                            {{ paciente[3]|default('-') }}
+                                        </span>
+                                    </td>
+                                    <td>{{ paciente[4]|default('-') }}</td>
+                                    <td>
+                                        {% if paciente[5] %}
+                                            <span class="badge bg-warning text-dark">{{ paciente[5] }}</span>
+                                        {% else %}
+                                            <span class="text-muted">-</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ paciente[6]|default('-') }}</td>
+                                    <td>{{ paciente[7]|default('-') }}</td>
+                                    <td data-order="{{ paciente[8] }}">{{ paciente[8]|default('-') }}</td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a href="/editar/{{ paciente[0] }}" 
+                                               class="btn btn-sm btn-outline-primary" 
+                                               data-bs-toggle="tooltip" 
+                                               title="Editar paciente">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <a href="/eliminar/{{ paciente[0] }}" 
+                                               class="btn btn-sm btn-outline-danger delete-patient"
+                                               data-bs-toggle="tooltip" 
+                                               title="Eliminar paciente">
+                                                <i class="fas fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="10" class="text-center py-3">
+                                        <p class="text-muted mb-0">No hay pacientes registrados</p>
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Inicializar DataTables con configuración básica y manejo de errores
+            try {
+                const table = $('#patientsTable').DataTable({
+                    language: {
+                        search: "Buscar:",
+                        lengthMenu: "Mostrar _MENU_ registros por página",
+                        zeroRecords: "No se encontraron resultados",
+                        info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                        infoEmpty: "Mostrando 0 a 0 de 0 registros",
+                        infoFiltered: "(filtrados de _MAX_ registros totales)",
+                        paginate: {
+                            first: "Primero",
+                            last: "Último",
+                            next: "Siguiente",
+                            previous: "Anterior"
+                        }
+                    },
+                    pageLength: 10,
+                    order: [[0, "desc"]],
+                    autoWidth: false,
+                    columns: [
+                        { data: "0" }, // ID
+                        { data: "1" }, // Nombre
+                        { data: "2" }, // Edad
+                        { data: "3" }, // Género
+                        { data: "4" }, // Contacto
+                        { data: "5" }, // Enfermedad Crónica
+                        { data: "6" }, // Alergias
+                        { data: "7" }, // Medicación
+                        { data: "8" }, // Fecha Registro
+                        { data: "9", orderable: false } // Acciones
+                    ],
+                    columnDefs: [
+                        {
+                            targets: '_all',
+                            defaultContent: "-"
+                        }
+                    ],
+                    initComplete: function() {
+                        console.log('DataTable inicializada correctamente');
+                    }
+                });
+
+                // Manejar búsqueda personalizada
+                $('#searchInput').on('keyup', function() {
+                    table.search(this.value).draw();
+                });
+            } catch (error) {
+                console.error('Error al inicializar DataTable:', error);
+            }
+
+            // Tooltips
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+
+            // Mejorar confirmación de eliminación con SweetAlert2
+            $('a[href^="/eliminar/"]').click(function(e) {
+                e.preventDefault();
+                const deleteUrl = $(this).attr('href');
+                
+                Swal.fire({
+                    title: '¿Está seguro?',
+                    text: "Esta acción no se puede deshacer",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar',
+                    showClass: {
+                        popup: 'animate__animated animate__fadeIn'
+                    },
+                    hideClass: {
+                        popup: 'animate__animated animate__fadeOut'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = deleteUrl;
+                    }
+                });
+            });
+
+            // Animaciones al cargar la página
+            $('.dashboard-stats').addClass('animate__animated animate__fadeInUp');
+            $('.card').addClass('animate__animated animate__fadeIn');
+
+            // Sistema de notificaciones
+            const showNotification = (message, type = 'info') => {
+                Swal.fire({
+                    title: type.charAt(0).toUpperCase() + type.slice(1),
+                    text: message,
+                    icon: type,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    customClass: {
+                        popup: 'animate__animated animate__fadeInRight'
+                    }
+                });
+            };
+
+            // Mostrar notificación si existe
+            const flashMessage = '{{ get_flashed_messages()|first }}';
+            if (flashMessage) {
+                showNotification(flashMessage);
+            }
+        });
+
+        // Modo oscuro
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Restaurar preferencia de modo oscuro
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+    </script>
+
+    <!-- Estadísticas con Chart.js -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const chartElement = document.getElementById('statsChart');
+            if (chartElement) {
+                const ctx = chartElement.getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio'],
+                        datasets: [{
+                            label: 'Nuevos Pacientes',
+                            data: [12, 19, 3, 5, 2, 3],
+                            borderColor: 'rgb(75, 192, 192)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Tendencia de Pacientes'
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
