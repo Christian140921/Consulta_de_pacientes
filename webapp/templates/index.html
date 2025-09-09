@@ -12,138 +12,927 @@
     <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/animate.css@4.1.1/animate.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
     <style>
         :root {
-            --primary-color: #2563eb;
-            --secondary-color: #3b82f6;
-            --success-color: #059669;
-            --danger-color: #dc2626;
-            --warning-color: #d97706;
-            --info-color: #0891b2;
-            --light-color: #f3f4f6;
-            --dark-color: #1f2937;
+            --primary-color: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #3730a3;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --light-color: #f8fafc;
+            --dark-color: #0f172a;
             
             --bg-light: #f8fafc;
-            --bg-dark: #1a1a1a;
-            --text-light: #1f2937;
-            --text-dark: #f3f4f6;
+            --bg-dark: #0f172a;
+            --text-light: #1e293b;
+            --text-dark: #f1f5f9;
             --card-bg-light: #ffffff;
-            --card-bg-dark: #2d2d2d;
+            --card-bg-dark: #1e293b;
+            --border-light: #e2e8f0;
+            --border-dark: #334155;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
         }
         
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-light);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
             color: var(--text-light);
-            transition: background-color 0.3s ease, color 0.3s ease;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            line-height: 1.6;
         }
 
         body.dark-mode {
-            background-color: var(--bg-dark);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
             color: var(--text-dark);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            margin: 20px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .main-container {
+            background: rgba(30, 41, 59, 0.95);
         }
 
         body.dark-mode .card,
         body.dark-mode .dashboard-stats {
             background-color: var(--card-bg-dark);
-            border-color: #404040;
+            border-color: var(--border-dark);
         }
 
         body.dark-mode .text-muted {
-            color: #a0aec0 !important;
+            color: #94a3b8 !important;
         }
 
         body.dark-mode .table {
             color: var(--text-dark);
+            background-color: var(--card-bg-dark);
         }
 
         body.dark-mode .table thead th {
-            background-color: #404040;
+            background-color: var(--border-dark);
+            color: var(--text-dark);
+            border-color: var(--border-dark);
+        }
+
+        body.dark-mode .table tbody tr {
+            background-color: var(--card-bg-dark);
             color: var(--text-dark);
         }
 
         body.dark-mode .table tbody tr:hover {
-            background-color: #404040;
+            background-color: rgba(51, 65, 85, 0.5);
+        }
+
+        body.dark-mode .table tbody td {
+            background-color: var(--card-bg-dark);
+            color: var(--text-dark) !important;
+            border-color: var(--border-dark);
+        }
+
+        /* Forzar color de texto en todas las celdas */
+        body.dark-mode .table tbody td * {
+            color: var(--text-dark) !important;
+        }
+
+        /* Asegurar que el texto de los badges también sea visible */
+        body.dark-mode .table .badge {
+            color: white !important;
+        }
+
+        body.dark-mode .table tbody tr:nth-child(even) {
+            background-color: rgba(30, 41, 59, 0.5);
+        }
+
+        body.dark-mode .table tbody tr:nth-child(even):hover {
+            background-color: rgba(51, 65, 85, 0.7);
+        }
+
+        /* Botones de acción en la tabla */
+        body.dark-mode .table .btn-outline-primary {
+            color: var(--primary-light) !important;
+            border-color: var(--primary-light) !important;
+            background-color: transparent !important;
+        }
+
+        body.dark-mode .table .btn-outline-primary:hover {
+            color: white !important;
+            background-color: var(--primary-light) !important;
+            border-color: var(--primary-light) !important;
+        }
+
+        body.dark-mode .table .btn-outline-danger {
+            color: var(--danger-color) !important;
+            border-color: var(--danger-color) !important;
+            background-color: transparent !important;
+        }
+
+        body.dark-mode .table .btn-outline-danger:hover {
+            color: white !important;
+            background-color: var(--danger-color) !important;
+            border-color: var(--danger-color) !important;
+        }
+
+        /* Asegurar que los iconos también cambien de color */
+        body.dark-mode .table .btn i {
+            color: inherit !important;
         }
 
         body.dark-mode .card-header {
             background-color: var(--card-bg-dark) !important;
-            border-bottom-color: #404040;
+            border-bottom-color: var(--border-dark);
+        }
+
+        body.dark-mode .card-header h4,
+        body.dark-mode .card-header h5,
+        body.dark-mode .card-header p {
+            color: white !important;
+        }
+
+        body.dark-mode .card-header .opacity-75 {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        /* Corrección específica para el header de la tabla con gradiente */
+        body.dark-mode .bg-gradient-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%) !important;
+        }
+
+        body.dark-mode .bg-gradient-primary h4,
+        body.dark-mode .bg-gradient-primary h5,
+        body.dark-mode .bg-gradient-primary p {
+            color: white !important;
+        }
+
+        body.dark-mode .bg-gradient-primary .opacity-75 {
+            color: rgba(255, 255, 255, 0.75) !important;
+        }
+
+        /* Correcciones adicionales para modo oscuro */
+        body.dark-mode h1,
+        body.dark-mode h2,
+        body.dark-mode h3,
+        body.dark-mode h4,
+        body.dark-mode h5,
+        body.dark-mode h6 {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode p {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .form-label {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
+            color: var(--text-dark) !important;
+            background-color: var(--card-bg-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        body.dark-mode .form-control::placeholder,
+        body.dark-mode .form-select::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .btn-outline-primary {
+            color: var(--primary-light) !important;
+            border-color: var(--primary-light) !important;
+        }
+
+        body.dark-mode .btn-outline-primary:hover {
+            color: white !important;
+            background-color: var(--primary-light) !important;
+        }
+
+        body.dark-mode .btn-outline-danger {
+            color: var(--danger-color) !important;
+            border-color: var(--danger-color) !important;
+        }
+
+        body.dark-mode .btn-outline-danger:hover {
+            color: white !important;
+            background-color: var(--danger-color) !important;
+        }
+
+        body.dark-mode .btn-outline-secondary {
+            color: #94a3b8 !important;
+            border-color: #94a3b8 !important;
+        }
+
+        body.dark-mode .btn-outline-secondary:hover {
+            color: white !important;
+            background-color: #94a3b8 !important;
+        }
+
+        body.dark-mode .dropdown-menu {
+            background-color: var(--card-bg-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        body.dark-mode .dropdown-item {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .dropdown-item:hover {
+            background-color: var(--border-dark) !important;
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .input-group-text {
+            background-color: var(--border-dark) !important;
+            color: var(--text-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        body.dark-mode .modal-content {
+            background-color: var(--card-bg-dark) !important;
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .modal-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%) !important;
+            color: white !important;
+        }
+
+        body.dark-mode .modal-footer {
+            background-color: var(--border-dark) !important;
+            border-top-color: var(--border-dark) !important;
+        }
+
+        body.dark-mode .invalid-feedback {
+            color: #fca5a5 !important;
+        }
+
+        body.dark-mode .valid-feedback {
+            color: #6ee7b7 !important;
+        }
+
+        /* Correcciones específicas para elementos que pueden quedar en negro */
+        body.dark-mode .badge {
+            color: white !important;
+        }
+
+        body.dark-mode .badge.bg-primary {
+            background-color: var(--primary-color) !important;
+        }
+
+        body.dark-mode .badge.bg-success {
+            background-color: var(--success-color) !important;
+        }
+
+        body.dark-mode .badge.bg-info {
+            background-color: var(--info-color) !important;
+        }
+
+        body.dark-mode .badge.bg-secondary {
+            background-color: #6b7280 !important;
+        }
+
+        body.dark-mode .badge.bg-warning {
+            background-color: var(--warning-color) !important;
+            color: #1f2937 !important;
+        }
+
+        body.dark-mode .badge.bg-danger {
+            background-color: var(--danger-color) !important;
+        }
+
+        body.dark-mode .small,
+        body.dark-mode small {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .fs-5,
+        body.dark-mode .fs-6 {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .display-6 {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .fw-bold,
+        body.dark-mode .fw-semibold {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .opacity-75 {
+            color: #94a3b8 !important;
+        }
+
+        body.dark-mode .text-primary {
+            color: var(--primary-light) !important;
+        }
+
+        body.dark-mode .text-success {
+            color: var(--success-color) !important;
+        }
+
+        body.dark-mode .text-warning {
+            color: var(--warning-color) !important;
+        }
+
+        body.dark-mode .text-info {
+            color: var(--info-color) !important;
+        }
+
+        body.dark-mode .text-danger {
+            color: var(--danger-color) !important;
+        }
+
+        body.dark-mode .text-secondary {
+            color: #94a3b8 !important;
+        }
+
+        /* Correcciones para DataTables en modo oscuro */
+        body.dark-mode .dataTables_wrapper .dataTables_length,
+        body.dark-mode .dataTables_wrapper .dataTables_filter,
+        body.dark-mode .dataTables_wrapper .dataTables_info,
+        body.dark-mode .dataTables_wrapper .dataTables_processing,
+        body.dark-mode .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            color: white !important;
+            background-color: var(--primary-color) !important;
+        }
+
+        body.dark-mode .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background-color: var(--primary-color) !important;
+            color: white !important;
+        }
+
+        /* Controles de DataTables en modo oscuro */
+        body.dark-mode .dataTables_wrapper {
+            background-color: var(--card-bg-dark) !important;
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .dataTables_wrapper .dataTables_length select {
+            background-color: var(--card-bg-dark) !important;
+            color: var(--text-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        body.dark-mode .dataTables_wrapper .dataTables_filter input {
+            background-color: var(--card-bg-dark) !important;
+            color: var(--text-dark) !important;
+            border-color: var(--border-dark) !important;
+        }
+
+        body.dark-mode .dataTables_wrapper .dataTables_filter input::placeholder {
+            color: #94a3b8 !important;
+        }
+
+        /* Tabla responsiva */
+        body.dark-mode .table-responsive {
+            background-color: var(--card-bg-dark) !important;
+        }
+
+        /* Contenedor de la tabla */
+        body.dark-mode .card-body {
+            background-color: var(--card-bg-dark) !important;
+        }
+
+        body.dark-mode .card-body .table-responsive {
+            background-color: var(--card-bg-dark) !important;
+        }
+
+        /* Asegurar que la tabla completa tenga el fondo correcto */
+        body.dark-mode .table {
+            background-color: var(--card-bg-dark) !important;
+        }
+
+        body.dark-mode .table tbody {
+            background-color: var(--card-bg-dark) !important;
+        }
+
+        /* Correcciones para tooltips */
+        body.dark-mode .tooltip .tooltip-inner {
+            background-color: var(--dark-color) !important;
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .tooltip .tooltip-arrow::before {
+            border-top-color: var(--dark-color) !important;
+        }
+
+        /* Corrección general para asegurar que todo el texto cambie */
+        body.dark-mode * {
+            color: inherit;
+        }
+
+        body.dark-mode .container,
+        body.dark-mode .container-fluid {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .row {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .col,
+        body.dark-mode .col-12,
+        body.dark-mode .col-md-3,
+        body.dark-mode .col-md-6,
+        body.dark-mode .col-md-8,
+        body.dark-mode .col-md-4,
+        body.dark-mode .col-lg-8,
+        body.dark-mode .col-lg-4 {
+            color: var(--text-dark) !important;
+        }
+
+        /* Forzar color de texto en elementos específicos */
+        body.dark-mode .main-container * {
+            color: inherit;
+        }
+
+        body.dark-mode .main-container h1,
+        body.dark-mode .main-container h2,
+        body.dark-mode .main-container h3,
+        body.dark-mode .main-container h4,
+        body.dark-mode .main-container h5,
+        body.dark-mode .main-container h6 {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .main-container p {
+            color: var(--text-dark) !important;
+        }
+
+        /* Correcciones para SweetAlert2 en modo oscuro */
+        body.dark-mode .swal2-popup {
+            background-color: var(--card-bg-dark) !important;
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .swal2-title {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .swal2-content {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .swal2-confirm {
+            background-color: var(--danger-color) !important;
+            border-color: var(--danger-color) !important;
+            color: white !important;
+        }
+
+        body.dark-mode .swal2-cancel {
+            background-color: #6b7280 !important;
+            border-color: #6b7280 !important;
+            color: white !important;
+        }
+
+        body.dark-mode .swal2-confirm:hover {
+            background-color: #dc2626 !important;
+            border-color: #dc2626 !important;
+        }
+
+        body.dark-mode .swal2-cancel:hover {
+            background-color: #4b5563 !important;
+            border-color: #4b5563 !important;
+        }
+
+        body.dark-mode .swal2-icon.swal2-warning {
+            border-color: var(--warning-color) !important;
+            color: var(--warning-color) !important;
+        }
+
+        body.dark-mode .swal2-icon.swal2-warning .swal2-icon-content {
+            color: var(--warning-color) !important;
         }
 
         .navbar {
-            background: var(--dark-color);
-            padding: 1rem;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .navbar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .navbar:hover::before {
+            transform: translateX(100%);
         }
 
         .navbar-brand {
             color: white;
-            font-weight: 600;
-            font-size: 1.5rem;
+            font-weight: 700;
+            font-size: 1.75rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
         }
 
         .navbar-brand i {
-            color: var(--primary-color);
+            color: #fbbf24;
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
         }
 
-        .dashboard-stats {
-            background: white;
-            border-radius: 0.75rem;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            padding: 1.5rem;
-            transition: transform 0.2s;
-            border: 1px solid #e5e7eb;
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
         }
 
-        .dashboard-stats:hover {
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem !important;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1);
             transform: translateY(-2px);
         }
 
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .dashboard-stats {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-stats::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .dashboard-stats:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        body.dark-mode .dashboard-stats {
+            background: linear-gradient(135deg, var(--card-bg-dark) 0%, #1e293b 100%);
+        }
+
+        body.dark-mode .dashboard-stats h2,
+        body.dark-mode .dashboard-stats h3,
+        body.dark-mode .dashboard-stats p,
+        body.dark-mode .dashboard-stats small {
+            color: var(--text-dark) !important;
+        }
+
+        body.dark-mode .dashboard-stats .text-primary {
+            color: var(--primary-light) !important;
+        }
+
+        body.dark-mode .dashboard-stats .text-success {
+            color: var(--success-color) !important;
+        }
+
+        body.dark-mode .dashboard-stats .text-warning {
+            color: var(--warning-color) !important;
+        }
+
+        body.dark-mode .dashboard-stats .text-info {
+            color: var(--info-color) !important;
+        }
+
         .stats-icon {
-            width: 48px;
-            height: 48px;
+            width: 64px;
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 12px;
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
+            border-radius: 20px;
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .stats-icon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            background: inherit;
+            opacity: 0.1;
+            transform: scale(0);
+            transition: transform 0.3s ease;
+        }
+
+        .stats-icon:hover::before {
+            transform: scale(1.2);
+        }
+
+        .stats-icon:hover {
+            transform: scale(1.1) rotate(5deg);
         }
 
         .stats-primary {
-            background: rgba(37, 99, 235, 0.1);
-            color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: 0 8px 25px rgba(79, 70, 229, 0.3);
         }
 
         .stats-success {
-            background: rgba(5, 150, 105, 0.1);
-            color: var(--success-color);
+            background: linear-gradient(135deg, var(--success-color), #34d399);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
         }
 
         .stats-warning {
-            background: rgba(217, 119, 6, 0.1);
-            color: var(--warning-color);
+            background: linear-gradient(135deg, var(--warning-color), #fbbf24);
+            color: white;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.3);
         }
 
         .stats-info {
-            background: rgba(8, 145, 178, 0.1);
-            color: var(--info-color);
+            background: linear-gradient(135deg, var(--info-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
         }
 
         .card {
-            border: 1px solid #e5e7eb;
-            border-radius: 0.75rem;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-light);
+            border-radius: 20px;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        body.dark-mode .card {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--border-dark);
         }
 
         .avatar {
-            width: 64px;
-            height: 64px;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
             object-fit: cover;
-            border: 2px solid #e5e7eb;
+            border: 4px solid white;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+
+        .avatar:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .navbar {
+                padding: 1rem;
+            }
+
+            .navbar-brand {
+                font-size: 1.5rem;
+            }
+
+            .dashboard-stats {
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+            }
+
+            .stats-icon {
+                width: 56px;
+                height: 56px;
+                font-size: 1.5rem;
+            }
+
+            .avatar {
+                width: 60px;
+                height: 60px;
+            }
+
+            .card-header h4 {
+                font-size: 1.25rem;
+            }
+
+            .card-header p {
+                font-size: 0.9rem;
+            }
+
+            .btn-lg {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+
+            .input-group {
+                max-width: 100% !important;
+            }
+
+            .d-flex.gap-3 {
+                flex-direction: column;
+                gap: 1rem !important;
+            }
+
+            .d-flex.gap-3 .input-group {
+                order: 2;
+            }
+
+            .d-flex.gap-3 .btn {
+                order: 1;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-container {
+                margin: 5px;
+                border-radius: 12px;
+            }
+
+            .container-fluid {
+                padding: 1rem !important;
+            }
+
+            .dashboard-stats {
+                padding: 1rem;
+            }
+
+            .stats-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 1.25rem;
+            }
+
+            .display-6 {
+                font-size: 2rem;
+            }
+
+            .fs-5 {
+                font-size: 1rem !important;
+            }
+
+            .table th,
+            .table td {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.8rem;
+            }
+
+            .btn-group .btn {
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Animaciones adicionales */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Efectos de hover mejorados */
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(79, 70, 229, 0.05) !important;
+            transform: scale(1.01);
+        }
+
+        body.dark-mode .table tbody tr:hover {
+            background-color: rgba(79, 70, 229, 0.1) !important;
+        }
+
+        /* Mejoras en los badges */
+        .badge {
+            font-weight: 500;
+            letter-spacing: 0.025em;
+        }
+
+        /* Efectos de glassmorphism */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.dark-mode .glass-effect {
+            background: rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
     </style>
 </head>
@@ -170,44 +959,75 @@
         </div>
     </nav>
 
-    <div class="container">
-        <!-- Header con Modo Oscuro -->
-        <div class="d-flex justify-content-end mb-3">
-            <button class="btn btn-outline-primary" onclick="toggleDarkMode()">
-                <i class="fas fa-moon"></i> Cambiar Tema
-            </button>
-        </div>
+    <div class="main-container">
+        <div class="container-fluid p-4">
+            <!-- Header con Modo Oscuro -->
+            <div class="d-flex justify-content-between align-items-center mb-4" data-aos="fade-down">
+                <div>
+                    <h1 class="h3 mb-0 text-primary fw-bold">
+                        <i class="fas fa-chart-line me-2"></i>Dashboard Médico
+                    </h1>
+                    <p class="text-muted mb-0">Panel de control y gestión de pacientes</p>
+                </div>
+                <button class="btn btn-outline-primary btn-lg" onclick="toggleDarkMode()">
+                    <i class="fas fa-moon me-2"></i> Cambiar Tema
+                </button>
+            </div>
 
         <!-- Perfil y Estadísticas -->
         <div class="row g-4 mb-4">
             <!-- Perfil del médico -->
             <div class="col-12">
-                <div class="card">
-                    <div class="card-body d-flex align-items-center">
-                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Avatar" class="avatar">
-                        <div class="ms-3">
-                            <h4 class="mb-1">Dr. Juan Martínez <span class="badge bg-success">En línea</span></h4>
-                            <p class="mb-0 text-muted"><i class="fa-solid fa-hospital-user me-2"></i>Médico General</p>
-                            <p class="mb-0 text-muted"><i class="fa-solid fa-envelope me-2"></i>juan.martinez@hospital.com</p>
-                            <div class="mt-2">
-                                <span class="badge bg-primary me-1">Cardiología</span>
-                                <span class="badge bg-info me-1">Medicina General</span>
-                                <span class="badge bg-secondary">10 años exp.</span>
+                <div class="card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="position-relative">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Avatar" class="avatar">
+                                <div class="position-absolute bottom-0 end-0 bg-success rounded-circle p-1" style="width: 20px; height: 20px;">
+                                    <div class="bg-success rounded-circle w-100 h-100" style="animation: pulse 2s infinite;"></div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="ms-auto text-end">
-                            <div class="dropdown mb-2">
-                                <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                    <i class="fas fa-plus-circle me-1"></i> Acciones
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" href="/agregar"><i class="fas fa-user-plus me-2"></i>Nuevo Paciente</a></li>
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-calendar-plus me-2"></i>Nueva Cita</a></li>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Configuración</a></li>
-                                </ul>
+                            <div class="ms-4 flex-grow-1">
+                                <h3 class="mb-2 fw-bold">
+                                    Dr. Juan Martínez 
+                                    <span class="badge bg-success ms-2 px-3 py-2">
+                                        <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>En línea
+                                    </span>
+                                </h3>
+                                <p class="mb-2 text-muted fs-5">
+                                    <i class="fa-solid fa-hospital-user me-2 text-primary"></i>Médico General
+                                </p>
+                                <p class="mb-3 text-muted fs-6">
+                                    <i class="fa-solid fa-envelope me-2 text-primary"></i>juan.martinez@hospital.com
+                                </p>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-primary px-3 py-2 fs-6">Cardiología</span>
+                                    <span class="badge bg-info px-3 py-2 fs-6">Medicina General</span>
+                                    <span class="badge bg-secondary px-3 py-2 fs-6">10 años exp.</span>
+                                </div>
                             </div>
-                            <small class="text-muted">Última actividad: Hoy 10:30 AM</small>
+                            <div class="text-end">
+                                <div class="dropdown mb-3">
+                                    <button class="btn btn-primary btn-lg dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-plus-circle me-2"></i> Acciones Rápidas
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                                        <li><a class="dropdown-item py-3" href="/agregar">
+                                            <i class="fas fa-user-plus me-3 text-primary"></i>Nuevo Paciente
+                                        </a></li>
+                                        <li><a class="dropdown-item py-3" href="#">
+                                            <i class="fas fa-calendar-plus me-3 text-success"></i>Nueva Cita
+                                        </a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item py-3" href="#">
+                                            <i class="fas fa-cog me-3 text-secondary"></i>Configuración
+                                        </a></li>
+                                    </ul>
+                                </div>
+                                <small class="text-muted d-block">
+                                    <i class="fas fa-clock me-1"></i>Última actividad: Hoy 10:30 AM
+                                </small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -248,57 +1068,85 @@
         </div>
 
         <!-- Estadísticas -->
-        <div class="row g-4 mb-4">
+        <div class="row g-4 mb-5">
             <div class="col-md-3 col-sm-6">
-                <div class="dashboard-stats">
+                <div class="dashboard-stats" data-aos="fade-up" data-aos-delay="200">
                     <div class="stats-icon stats-primary">
                         <i class="fas fa-users"></i>
                     </div>
-                    <h3 class="fs-4">{{ total_pacientes if total_pacientes is defined else pacientes|length }}</h3>
-                    <p class="text-muted mb-0">Total Pacientes</p>
+                    <h2 class="display-6 fw-bold text-primary mb-2">{{ total_pacientes if total_pacientes is defined else pacientes|length }}</h2>
+                    <p class="text-muted mb-0 fs-5">Total Pacientes</p>
+                    <div class="mt-3">
+                        <small class="text-success">
+                            <i class="fas fa-arrow-up me-1"></i>+12% este mes
+                        </small>
+                    </div>
                 </div>
             </div>
             <div class="col-md-3 col-sm-6">
-                <div class="dashboard-stats">
+                <div class="dashboard-stats" data-aos="fade-up" data-aos-delay="300">
                     <div class="stats-icon stats-success">
                         <i class="fas fa-user-plus"></i>
                     </div>
-                    <h3 class="fs-4">{{ nuevos_hoy if nuevos_hoy is defined else 0 }}</h3>
-                    <p class="text-muted mb-0">Nuevos Hoy</p>
+                    <h2 class="display-6 fw-bold text-success mb-2">{{ nuevos_hoy if nuevos_hoy is defined else 0 }}</h2>
+                    <p class="text-muted mb-0 fs-5">Nuevos Hoy</p>
+                    <div class="mt-3">
+                        <small class="text-info">
+                            <i class="fas fa-calendar-day me-1"></i>Registros de hoy
+                        </small>
+                    </div>
                 </div>
             </div>
             <div class="col-md-3 col-sm-6">
-                <div class="dashboard-stats">
+                <div class="dashboard-stats" data-aos="fade-up" data-aos-delay="400">
                     <div class="stats-icon stats-warning">
                         <i class="fas fa-heartbeat"></i>
                     </div>
-                    <h3 class="fs-4">{{ casos_diabetes if casos_diabetes is defined else 0 }}</h3>
-                    <p class="text-muted mb-0">Casos Diabetes</p>
+                    <h2 class="display-6 fw-bold text-warning mb-2">{{ casos_diabetes if casos_diabetes is defined else 0 }}</h2>
+                    <p class="text-muted mb-0 fs-5">Casos Diabetes</p>
+                    <div class="mt-3">
+                        <small class="text-warning">
+                            <i class="fas fa-exclamation-triangle me-1"></i>Requiere atención
+                        </small>
+                    </div>
                 </div>
             </div>
             <div class="col-md-3 col-sm-6">
-                <div class="dashboard-stats">
+                <div class="dashboard-stats" data-aos="fade-up" data-aos-delay="500">
                     <div class="stats-icon stats-info">
                         <i class="fas fa-stethoscope"></i>
                     </div>
-                    <h3 class="fs-4">{{ casos_hipertension if casos_hipertension is defined else 0 }}</h3>
-                    <p class="text-muted mb-0">Casos Hipertensión</p>
+                    <h2 class="display-6 fw-bold text-info mb-2">{{ casos_hipertension if casos_hipertension is defined else 0 }}</h2>
+                    <p class="text-muted mb-0 fs-5">Casos Hipertensión</p>
+                    <div class="mt-3">
+                        <small class="text-info">
+                            <i class="fas fa-chart-line me-1"></i>Monitoreo continuo
+                        </small>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Tabla de Pacientes -->
-        <div class="card">
-            <div class="card-header bg-white py-3">
+        <div class="card" data-aos="fade-up" data-aos-delay="600">
+            <div class="card-header bg-gradient-primary text-white py-4">
                 <div class="d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-users me-2"></i>Lista de Pacientes</h5>
-                    <div class="d-flex gap-2">
-                        <div class="input-group">
-                            <input type="text" class="form-control" id="searchInput" placeholder="Buscar paciente...">
-                            <button class="btn btn-primary" type="button">
-                                <i class="fas fa-search"></i>
-                            </button>
+                    <div>
+                        <h4 class="mb-1 fw-bold">
+                            <i class="fas fa-users me-3"></i>Lista de Pacientes
+                        </h4>
+                        <p class="mb-0 opacity-75">Gestiona y administra la información de tus pacientes</p>
+                    </div>
+                    <div class="d-flex gap-3">
+                        <div class="input-group" style="max-width: 300px;">
+                            <span class="input-group-text bg-white border-0">
+                                <i class="fas fa-search text-muted"></i>
+                            </span>
+                            <input type="text" class="form-control border-0" id="searchInput" placeholder="Buscar paciente...">
                         </div>
+                        <button class="btn btn-light btn-lg" onclick="refreshTable()">
+                            <i class="fas fa-sync-alt me-2"></i>Actualizar
+                        </button>
                     </div>
                 </div>
             </div>
@@ -376,6 +1224,7 @@
                 </div>
             </div>
         </div>
+        </div>
     </div>
 
     <!-- Scripts -->
@@ -385,57 +1234,86 @@
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
     <script>
+        // Inicializar AOS (Animate On Scroll)
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+
         $(document).ready(function() {
             // Inicializar DataTables con configuración básica y manejo de errores
             try {
-                const table = $('#patientsTable').DataTable({
-                    language: {
-                        search: "Buscar:",
-                        lengthMenu: "Mostrar _MENU_ registros por página",
-                        zeroRecords: "No se encontraron resultados",
-                        info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
-                        infoEmpty: "Mostrando 0 a 0 de 0 registros",
-                        infoFiltered: "(filtrados de _MAX_ registros totales)",
-                        paginate: {
-                            first: "Primero",
-                            last: "Último",
-                            next: "Siguiente",
-                            previous: "Anterior"
+                // Verificar que la tabla existe y tiene el número correcto de columnas
+                const tableElement = $('#patientsTable');
+                const headerCount = tableElement.find('thead th').length;
+                const bodyRowCount = tableElement.find('tbody tr:first td').length;
+                
+                console.log('Columnas en header:', headerCount);
+                console.log('Columnas en primera fila:', bodyRowCount);
+                
+                if (headerCount === bodyRowCount) {
+                    const table = tableElement.DataTable({
+                        language: {
+                            search: "Buscar:",
+                            lengthMenu: "Mostrar _MENU_ registros por página",
+                            zeroRecords: "No se encontraron resultados",
+                            info: "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                            infoEmpty: "Mostrando 0 a 0 de 0 registros",
+                            infoFiltered: "(filtrados de _MAX_ registros totales)",
+                            paginate: {
+                                first: "Primero",
+                                last: "Último",
+                                next: "Siguiente",
+                                previous: "Anterior"
+                            }
+                        },
+                        pageLength: 10,
+                        order: [[0, "desc"]],
+                        autoWidth: false,
+                        processing: true,
+                        responsive: true,
+                        columnDefs: [
+                            {
+                                targets: 9, // Columna de acciones (índice 9)
+                                orderable: false,
+                                searchable: false,
+                                className: "text-center"
+                            }
+                        ],
+                        initComplete: function() {
+                            console.log('DataTable inicializada correctamente');
                         }
-                    },
-                    pageLength: 10,
-                    order: [[0, "desc"]],
-                    autoWidth: false,
-                    columns: [
-                        { data: "0" }, // ID
-                        { data: "1" }, // Nombre
-                        { data: "2" }, // Edad
-                        { data: "3" }, // Género
-                        { data: "4" }, // Contacto
-                        { data: "5" }, // Enfermedad Crónica
-                        { data: "6" }, // Alergias
-                        { data: "7" }, // Medicación
-                        { data: "8" }, // Fecha Registro
-                        { data: "9", orderable: false } // Acciones
-                    ],
-                    columnDefs: [
-                        {
-                            targets: '_all',
-                            defaultContent: "-"
-                        }
-                    ],
-                    initComplete: function() {
-                        console.log('DataTable inicializada correctamente');
-                    }
-                });
+                    });
 
-                // Manejar búsqueda personalizada
-                $('#searchInput').on('keyup', function() {
-                    table.search(this.value).draw();
-                });
+                    // Manejar búsqueda personalizada
+                    $('#searchInput').on('keyup', function() {
+                        table.search(this.value).draw();
+                    });
+                } else {
+                    console.error('Error: Número de columnas no coincide. Header:', headerCount, 'Body:', bodyRowCount);
+                    // Búsqueda simple sin DataTables
+                    $('#searchInput').on('keyup', function() {
+                        const searchTerm = $(this).val().toLowerCase();
+                        $('#patientsTable tbody tr').each(function() {
+                            const rowText = $(this).text().toLowerCase();
+                            $(this).toggle(rowText.indexOf(searchTerm) > -1);
+                        });
+                    });
+                }
             } catch (error) {
                 console.error('Error al inicializar DataTable:', error);
+                // Búsqueda simple sin DataTables como fallback
+                $('#searchInput').on('keyup', function() {
+                    const searchTerm = $(this).val().toLowerCase();
+                    $('#patientsTable tbody tr').each(function() {
+                        const rowText = $(this).text().toLowerCase();
+                        $(this).toggle(rowText.indexOf(searchTerm) > -1);
+                    });
+                });
             }
 
             // Tooltips
@@ -449,6 +1327,9 @@
                 e.preventDefault();
                 const deleteUrl = $(this).attr('href');
                 
+                // Detectar si está en modo oscuro
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                
                 Swal.fire({
                     title: '¿Está seguro?',
                     text: "Esta acción no se puede deshacer",
@@ -458,6 +1339,8 @@
                     cancelButtonColor: '#6c757d',
                     confirmButtonText: 'Sí, eliminar',
                     cancelButtonText: 'Cancelar',
+                    background: isDarkMode ? '#1e293b' : '#ffffff',
+                    color: isDarkMode ? '#f1f5f9' : '#1f2937',
                     showClass: {
                         popup: 'animate__animated animate__fadeIn'
                     },
@@ -477,6 +1360,9 @@
 
             // Sistema de notificaciones
             const showNotification = (message, type = 'info') => {
+                // Detectar si está en modo oscuro
+                const isDarkMode = document.body.classList.contains('dark-mode');
+                
                 Swal.fire({
                     title: type.charAt(0).toUpperCase() + type.slice(1),
                     text: message,
@@ -486,6 +1372,8 @@
                     showConfirmButton: false,
                     timer: 3000,
                     timerProgressBar: true,
+                    background: isDarkMode ? '#1e293b' : '#ffffff',
+                    color: isDarkMode ? '#f1f5f9' : '#1f2937',
                     customClass: {
                         popup: 'animate__animated animate__fadeInRight'
                     }
@@ -497,18 +1385,56 @@
             if (flashMessage) {
                 showNotification(flashMessage);
             }
+
+            // Animaciones adicionales
+            $('.dashboard-stats').each(function(index) {
+                $(this).css('animation-delay', (index * 0.1) + 's');
+            });
         });
+
+        // Función para actualizar la tabla
+        function refreshTable() {
+            const refreshBtn = $('button[onclick="refreshTable()"]');
+            const icon = refreshBtn.find('i');
+            
+            // Animación de carga
+            icon.addClass('fa-spin');
+            refreshBtn.prop('disabled', true);
+            
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
 
         // Modo oscuro
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
             localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+            
+            // Actualizar configuración de SweetAlert2 para el nuevo tema
+            updateSweetAlertTheme();
+        }
+
+        // Función para actualizar el tema de SweetAlert2
+        function updateSweetAlertTheme() {
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            
+            // Configurar SweetAlert2 con el tema actual
+            Swal.mixin({
+                background: isDarkMode ? '#1e293b' : '#ffffff',
+                color: isDarkMode ? '#f1f5f9' : '#1f2937',
+                confirmButtonColor: '#dc3545',
+                cancelButtonColor: '#6c757d'
+            });
         }
 
         // Restaurar preferencia de modo oscuro
         if (localStorage.getItem('darkMode') === 'true') {
             document.body.classList.add('dark-mode');
         }
+
+        // Inicializar tema de SweetAlert2
+        updateSweetAlertTheme();
     </script>
 
     <!-- Estadísticas con Chart.js -->

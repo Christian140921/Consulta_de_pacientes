@@ -1,50 +1,932 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Editar Paciente</title>
-	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Paciente - MediControl</title>
+    
+    <!-- Meta tags de rendimiento -->
+    <meta name="description" content="Editar información del paciente en el sistema de gestión médica">
+    <meta name="keywords" content="medicina, pacientes, editar, gestión, hospital, salud">
+    <meta name="author" content="MediControl">
+    
+    <!-- Optimizaciones de rendimiento -->
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="theme-color" content="#4f46e5">
+    
+    <!-- Preconnect para recursos externos -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    
+    <!-- CSS Core -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #3730a3;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --info-color: #3b82f6;
+            --light-color: #f8fafc;
+            --dark-color: #0f172a;
+            
+            --bg-light: #f8fafc;
+            --bg-dark: #0f172a;
+            --text-light: #1e293b;
+            --text-dark: #f1f5f9;
+            --card-bg-light: #ffffff;
+            --card-bg-dark: #1e293b;
+            --border-light: #e2e8f0;
+            --border-dark: #334155;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+            color: var(--text-light);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 100vh;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text-dark);
+        }
+
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            margin: 20px;
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .main-container {
+            background: rgba(30, 41, 59, 0.95);
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .navbar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.1) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .navbar:hover::before {
+            transform: translateX(100%);
+        }
+
+        .navbar-brand {
+            color: white;
+            font-weight: 700;
+            font-size: 1.75rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+
+        .navbar-brand i {
+            color: #fbbf24;
+            margin-right: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-weight: 500;
+            padding: 0.75rem 1.5rem !important;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .form-container {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: var(--border-dark);
+        }
+
+        .form-container:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .form-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--warning-color), var(--info-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .form-header p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+
+        body.dark-mode .form-header p {
+            color: var(--text-dark);
+        }
+
+        .patient-info-card {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(6, 182, 212, 0.1));
+            border: 1px solid rgba(79, 70, 229, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .patient-info-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .patient-info-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .patient-info-header i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-right: 0.75rem;
+        }
+
+        .patient-info-header h6 {
+            margin: 0;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .patient-info-header h6 {
+            color: var(--text-dark);
+        }
+
+        .patient-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail-item i {
+            color: var(--secondary-color);
+            width: 16px;
+        }
+
+        .detail-item span {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            opacity: 0.8;
+        }
+
+        body.dark-mode .detail-item span {
+            color: var(--text-dark);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        body.dark-mode .form-label {
+            color: var(--text-dark);
+        }
+
+        .form-control, .form-select {
+            border: 2px solid var(--border-light);
+            border-radius: 12px;
+            padding: 0.875rem 1.25rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
+            background-color: rgba(30, 41, 59, 0.9);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--warning-color);
+            box-shadow: 0 0 0 0.2rem rgba(245, 158, 11, 0.25);
+            background-color: white;
+        }
+
+        body.dark-mode .form-control:focus,
+        body.dark-mode .form-select:focus {
+            background-color: rgba(30, 41, 59, 1);
+        }
+
+        .form-control::placeholder {
+            color: #94a3b8;
+        }
+
+        .btn {
+            border-radius: 12px;
+            font-weight: 600;
+            padding: 0.875rem 2rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--warning-color), var(--info-color));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #d97706, #2563eb);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #9ca3af);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #4b5563, #6b7280);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color), #f87171);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626, var(--danger-color));
+            color: white;
+        }
+
+        .form-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--warning-color);
+        }
+
+        .required-field::after {
+            content: ' *';
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--border-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0.5rem;
+            font-weight: 600;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .step.completed {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .step-line {
+            width: 60px;
+            height: 2px;
+            background: var(--border-light);
+            margin-top: 19px;
+        }
+
+        .step-line.completed {
+            background: var(--success-color);
+        }
+
+        .changes-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--warning-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .changes-indicator.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .form-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .form-header h1 {
+                font-size: 2rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .patient-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-container {
+                margin: 5px;
+                border-radius: 12px;
+            }
+
+            .form-container {
+                padding: 1.5rem 1rem;
+            }
+
+            .form-header h1 {
+                font-size: 1.75rem;
+            }
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* Efectos de validación */
+        .form-control:valid {
+            border-color: var(--success-color);
+        }
+
+        .form-control:valid:focus {
+            border-color: var(--success-color);
+            box-shadow: 0 0 0 0.2rem rgba(16, 185, 129, 0.25);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--danger-color);
+        }
+
+        .invalid-feedback {
+            color: var(--danger-color);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        /* Loading state */
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn .spinner-border {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        /* Highlight changed fields */
+        .form-control.changed {
+            border-color: var(--warning-color);
+            background-color: rgba(245, 158, 11, 0.05);
+        }
+
+        body.dark-mode .form-control.changed {
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+    </style>
 </head>
 <body>
-	<div class="container mt-5">
-		<h1 class="mb-4">Editar Paciente</h1>
-		<form method="post">
-			<div class="mb-3">
-				<label class="form-label">Nombre</label>
-				<input type="text" name="nombre" class="form-control" value="{{ paciente[1] }}" required>
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Edad</label>
-				<input type="number" name="edad" class="form-control" value="{{ paciente[2] }}" required>
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Género</label>
-				<select name="genero" class="form-control" required>
-					<option value="Masculino" {% if paciente[3]=='Masculino' %}selected{% endif %}>Masculino</option>
-					<option value="Femenino" {% if paciente[3]=='Femenino' %}selected{% endif %}>Femenino</option>
-					<option value="Otro" {% if paciente[3]=='Otro' %}selected{% endif %}>Otro</option>
-				</select>
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Contacto</label>
-				<input type="text" name="contacto" class="form-control" value="{{ paciente[4] }}">
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Enfermedad Crónica</label>
-				<input type="text" name="enfermedad_cronica" class="form-control" value="{{ paciente[5] }}" required>
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Alergias</label>
-				<input type="text" name="alergias" class="form-control" value="{{ paciente[6] }}">
-			</div>
-			<div class="mb-3">
-				<label class="form-label">Medicacion</label>
-				<input type="text" name="medicacion" class="form-control" value="{{ paciente[7] }}">
-			</div>
-			<button type="submit" class="btn btn-primary">Guardar Cambios</button>
-			<a href="/" class="btn btn-secondary">Cancelar</a>
-		</form>
-	</div>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-hospital"></i>MediControl
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">
+                            <i class="fas fa-home me-1"></i> Inicio
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/agregar">
+                            <i class="fas fa-user-plus me-1"></i> Nuevo Paciente
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">
+                            <i class="fas fa-edit me-1"></i> Editar Paciente
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link btn btn-link" onclick="toggleDarkMode()">
+                            <i class="fas fa-moon me-1"></i> Cambiar Tema
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <div class="container-fluid p-4">
+            <!-- Progress Steps -->
+            <div class="progress-steps" data-aos="fade-down">
+                <div class="step completed">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="step-line completed"></div>
+                <div class="step active">
+                    <i class="fas fa-edit"></i>
+                </div>
+            </div>
+
+            <!-- Form Container -->
+            <div class="form-container animate-fadeInUp" data-aos="fade-up" data-aos-delay="200">
+                <!-- Form Header -->
+                <div class="form-header">
+                    <h1>
+                        <i class="fas fa-edit me-3"></i>Editar Paciente
+                    </h1>
+                    <p>Modifique la información del paciente según sea necesario</p>
+                </div>
+
+                <!-- Patient Info Card -->
+                <div class="patient-info-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="patient-info-header">
+                        <i class="fas fa-user-circle"></i>
+                        <h6>Información Actual del Paciente</h6>
+                    </div>
+                    <div class="patient-details">
+                        <div class="detail-item">
+                            <i class="fas fa-user"></i>
+                            <span><strong>Nombre:</strong> {{ paciente[1] }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span><strong>Edad:</strong> {{ paciente[2] }} años</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-venus-mars"></i>
+                            <span><strong>Género:</strong> {{ paciente[3] }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <i class="fas fa-phone"></i>
+                            <span><strong>Contacto:</strong> {{ paciente[4] or 'No especificado' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <form method="post" id="patientForm" novalidate>
+                    <div class="row g-4">
+                        <!-- Información Personal -->
+                        <div class="col-12">
+                            <h5 class="mb-3 text-warning">
+                                <i class="fas fa-user me-2"></i>Información Personal
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="nombre" class="form-label required-field">
+                                <i class="fas fa-user form-icon"></i>Nombre Completo
+                            </label>
+                            <input type="text" 
+                                   id="nombre" 
+                                   name="nombre" 
+                                   class="form-control" 
+                                   value="{{ paciente[1] }}"
+                                   placeholder="Ingrese el nombre completo del paciente"
+                                   required>
+                            <div class="invalid-feedback">
+                                Por favor ingrese el nombre del paciente.
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="edad" class="form-label required-field">
+                                <i class="fas fa-calendar-alt form-icon"></i>Edad
+                            </label>
+                            <input type="number" 
+                                   id="edad" 
+                                   name="edad" 
+                                   class="form-control" 
+                                   value="{{ paciente[2] }}"
+                                   placeholder="Edad"
+                                   min="0" 
+                                   max="120" 
+                                   required>
+                            <div class="invalid-feedback">
+                                Ingrese una edad válida (0-120 años).
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="genero" class="form-label required-field">
+                                <i class="fas fa-venus-mars form-icon"></i>Género
+                            </label>
+                            <select id="genero" name="genero" class="form-select" required>
+                                <option value="">Seleccionar...</option>
+                                <option value="Masculino" {% if paciente[3]=='Masculino' %}selected{% endif %}>Masculino</option>
+                                <option value="Femenino" {% if paciente[3]=='Femenino' %}selected{% endif %}>Femenino</option>
+                                <option value="Otro" {% if paciente[3]=='Otro' %}selected{% endif %}>Otro</option>
+                            </select>
+                            <div class="invalid-feedback">
+                                Por favor seleccione el género.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="contacto" class="form-label">
+                                <i class="fas fa-phone form-icon"></i>Contacto
+                            </label>
+                            <input type="tel" 
+                                   id="contacto" 
+                                   name="contacto" 
+                                   class="form-control" 
+                                   value="{{ paciente[4] }}"
+                                   placeholder="Número de teléfono">
+                        </div>
+
+                        <!-- Información Médica -->
+                        <div class="col-12 mt-4">
+                            <h5 class="mb-3 text-warning">
+                                <i class="fas fa-heartbeat me-2"></i>Información Médica
+                            </h5>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="enfermedad_cronica" class="form-label required-field">
+                                <i class="fas fa-heartbeat form-icon"></i>Enfermedad Crónica
+                            </label>
+                            <input type="text" 
+                                   id="enfermedad_cronica" 
+                                   name="enfermedad_cronica" 
+                                   class="form-control" 
+                                   value="{{ paciente[5] }}"
+                                   placeholder="Ej: Diabetes, Hipertensión, etc."
+                                   required>
+                            <div class="invalid-feedback">
+                                Por favor especifique la enfermedad crónica.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="alergias" class="form-label">
+                                <i class="fas fa-exclamation-triangle form-icon"></i>Alergias
+                            </label>
+                            <input type="text" 
+                                   id="alergias" 
+                                   name="alergias" 
+                                   class="form-control" 
+                                   value="{{ paciente[6] }}"
+                                   placeholder="Ninguna, Medicamentos, etc.">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="medicacion" class="form-label">
+                                <i class="fas fa-pills form-icon"></i>Medicación
+                            </label>
+                            <input type="text" 
+                                   id="medicacion" 
+                                   name="medicacion" 
+                                   class="form-control" 
+                                   value="{{ paciente[7] }}"
+                                   placeholder="Medicamentos actuales">
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                            <i class="fas fa-save me-2"></i>Guardar Cambios
+                        </button>
+                        <a href="/" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Changes Indicator -->
+    <div class="changes-indicator" id="changesIndicator">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span>Hay cambios sin guardar</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    
+    <script>
+        // Inicializar AOS
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true,
+            offset: 100
+        });
+
+        // Modo oscuro
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Restaurar preferencia de modo oscuro
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+        }
+
+        // Almacenar valores originales
+        const originalValues = {};
+        const form = document.getElementById('patientForm');
+        const inputs = form.querySelectorAll('input, select');
+        
+        inputs.forEach(input => {
+            originalValues[input.name] = input.value;
+        });
+
+        // Detectar cambios en tiempo real
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value !== originalValues[this.name]) {
+                    this.classList.add('changed');
+                    showChangesIndicator();
+                } else {
+                    this.classList.remove('changed');
+                    checkAllChanges();
+                }
+            });
+        });
+
+        function showChangesIndicator() {
+            document.getElementById('changesIndicator').classList.add('show');
+        }
+
+        function hideChangesIndicator() {
+            document.getElementById('changesIndicator').classList.remove('show');
+        }
+
+        function checkAllChanges() {
+            let hasChanges = false;
+            inputs.forEach(input => {
+                if (input.value !== originalValues[input.name]) {
+                    hasChanges = true;
+                }
+            });
+            
+            if (!hasChanges) {
+                hideChangesIndicator();
+            }
+        }
+
+        // Validación del formulario
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submitBtn');
+            
+            // Validar formulario
+            if (form.checkValidity()) {
+                // Mostrar confirmación
+                Swal.fire({
+                    title: '¿Guardar cambios?',
+                    text: '¿Está seguro de que desea guardar los cambios realizados?',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, guardar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#f59e0b',
+                    cancelButtonColor: '#6b7280'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Mostrar loading
+                        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Guardando...';
+                        submitBtn.disabled = true;
+                        
+                        // Enviar formulario
+                        setTimeout(() => {
+                            form.submit();
+                        }, 1000);
+                    }
+                });
+            } else {
+                // Mostrar validaciones
+                form.classList.add('was-validated');
+                
+                // Mostrar notificación de error
+                Swal.fire({
+                    title: 'Formulario Incompleto',
+                    text: 'Por favor complete todos los campos requeridos',
+                    icon: 'warning',
+                    confirmButtonText: 'Entendido'
+                });
+            }
+        });
+
+        // Validación en tiempo real
+        inputs.forEach(input => {
+            input.addEventListener('blur', function() {
+                if (this.checkValidity()) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } else {
+                    this.classList.remove('is-valid');
+                    this.classList.add('is-invalid');
+                }
+            });
+        });
+
+        // Prevenir pérdida accidental de datos
+        window.addEventListener('beforeunload', function(e) {
+            let hasChanges = false;
+            inputs.forEach(input => {
+                if (input.value !== originalValues[input.name]) {
+                    hasChanges = true;
+                }
+            });
+            
+            if (hasChanges) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+
+        // Animación de los steps
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.step')[0].classList.add('completed');
+                document.querySelector('.step-line').classList.add('completed');
+            }, 1000);
+        });
+    </script>
 </body>
 </html>
